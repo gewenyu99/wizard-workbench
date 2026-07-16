@@ -32,6 +32,7 @@ import {
   localeCookie,
 } from "./features/localization/i18next-middleware.server";
 import { useToast } from "./hooks/use-toast";
+import { posthog } from "./lib/posthog";
 import { cn } from "./lib/utils";
 import { ClientHintCheck, getHints } from "./utils/client-hints";
 import { combineHeaders } from "./utils/combine-headers.server";
@@ -219,6 +220,12 @@ function BaseErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 }
 
 export function ErrorBoundary({ error, ...props }: Route.ErrorBoundaryProps) {
+  useEffect(() => {
+    if (!isRouteErrorResponse(error)) {
+      posthog.captureException(error);
+    }
+  }, [error]);
+
   if (isRouteErrorResponse(error) && error.status === 404) {
     return <NotFound className="min-h-svh" />;
   }

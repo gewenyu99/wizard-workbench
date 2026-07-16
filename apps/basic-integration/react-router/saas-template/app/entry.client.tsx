@@ -6,7 +6,11 @@ import { hydrateRoot } from "react-dom/client";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import { HydratedRouter } from "react-router/dom";
 
+import { initPostHog } from "./lib/posthog";
+
 async function hydrate() {
+  initPostHog();
+
   await i18next
     .use(initReactI18next)
     .use(Fetch)

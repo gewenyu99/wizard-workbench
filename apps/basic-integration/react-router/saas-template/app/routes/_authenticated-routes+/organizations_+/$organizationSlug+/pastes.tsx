@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { Route } from "./+types/pastes";
 import { canCreatePaste } from "~/features/pastebin/paste-helpers.server";
 import { organizationMembershipContext } from "~/features/organizations/organizations-middleware.server";
+import { posthog } from "~/lib/posthog";
 import { prisma } from "~/utils/database.server";
 import { validateFormData } from "~/utils/validate-form-data.server";
 
@@ -291,6 +292,12 @@ export default function PastesRoute({ loaderData, params }: Route.ComponentProps
               type="submit"
               disabled={!pasteLimits.canCreate}
               className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 inline-flex h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-medium"
+              onClick={() =>
+                posthog.capture("paste_creation_submitted", {
+                  is_public: document.querySelector<HTMLInputElement>("#isPublic")
+                    ?.checked,
+                })
+              }
             >
               Create Paste
             </button>

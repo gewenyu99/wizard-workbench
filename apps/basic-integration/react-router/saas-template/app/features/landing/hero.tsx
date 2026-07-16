@@ -7,6 +7,7 @@ import { RRLockupDarkIcon } from "./svgs/rr-lockup-dark-icon";
 import { RRLockupLightIcon } from "./svgs/rr-lockup-light-icon";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
+import { posthog } from "~/lib/posthog";
 import { cn } from "~/lib/utils";
 
 const imageClassNames = "border-border rounded-xl border object-contain";
@@ -78,7 +79,12 @@ export function Hero() {
         </p>
 
         <div className="mt-10 flex items-center justify-center gap-2">
-          <Button render={<Link to="/register" />}>{t("cta.primary")}</Button>
+          <Button
+            onClick={() => posthog.capture("landing_signup_clicked")}
+            render={<Link to="/register" />}
+          >
+            {t("cta.primary")}
+          </Button>
 
           <Button
             className="text-foreground"

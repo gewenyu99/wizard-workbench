@@ -27,6 +27,7 @@ import {
 } from "~/components/ui/select";
 import { Spinner } from "~/components/ui/spinner";
 import { OrganizationMembershipRole } from "~/generated/browser";
+import { posthog } from "~/lib/posthog";
 
 export type EmailInviteCardProps = {
   currentUserIsOwner: boolean;
@@ -165,6 +166,7 @@ export function EmailInviteCard({
           name="intent"
           type="submit"
           value={INVITE_BY_EMAIL_INTENT}
+          onClick={() => posthog.capture("member_invite_submitted")}
         >
           {isInvitingByEmail ? (
             <>
