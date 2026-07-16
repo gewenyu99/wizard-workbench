@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CircleIcon, Loader2 } from 'lucide-react';
+import posthog from '@/lib/posthog';
 
 export function Login({
   mode = 'signin',
@@ -57,7 +58,12 @@ export function Login({
           return;
         }
 
+        if (typeof result.userId === 'number') {
+          posthog.identify(String(result.userId));
+        }
+
         if (result.success && result.redirectTo) {
+          posthog.capture(mode === 'signin' ? 'user_signed_in' : 'user_signed_up');
           router.push(result.redirectTo);
         } else if (result.url) {
           // Stripe checkout redirect

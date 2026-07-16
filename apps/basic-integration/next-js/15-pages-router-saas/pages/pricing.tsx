@@ -7,6 +7,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/router';
 import { getUser, getTeamForUser } from '@/lib/db/queries';
 import { User, TeamDataWithMembers } from '@/lib/db/schema';
+import posthog from '@/lib/posthog';
 
 interface Price {
   id: string;
@@ -85,6 +86,13 @@ function PricingCard({
         });
 
         const result = await response.json();
+
+        if (!response.ok) {
+          console.error('Checkout error:', result.error || 'Failed to start checkout');
+          return;
+        }
+
+        posthog.capture('checkout_started', { plan_name: name });
 
         if (result.redirectTo) {
           router.push(result.redirectTo);
